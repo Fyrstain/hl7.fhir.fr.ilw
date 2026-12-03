@@ -1,5 +1,5 @@
 Logical: FrIlwReferral
-Id: fr-ilw-referral
+Id: FrIlwReferral
 Title: "Demande de sous-traitance biologique"
 Description: "Modèle métier proposé pour le cas ILW-01. Indépendant du transport ; cardinalités à confirmer par le GT."
 * ^status = #draft

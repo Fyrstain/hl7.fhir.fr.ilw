@@ -2,7 +2,7 @@
 skinparam shadowing false
 skinparam defaultFontName SansSerif
 skinparam wrapWidth 180
-left to right direction
+top to bottom direction
 title ILW - Roles et flux (proposition de conception)
 actor Patient
 rectangle "Laboratoire A" {
@@ -11,14 +11,13 @@ rectangle "Laboratoire A" {
   rectangle "Demandeur / consolidateur\nSGL A" as A
 }
 rectangle "Laboratoire B\nSGL B / realisation / validation" as B
-actor "Professionnel destinataire\nRole a confirmer" as Recipient
+actor "Destinataire autorise\nRole a confirmer" as Recipient
 Patient --> Site : se presente
 Site --> Plateau : materiel interne
-Site ..> A : demandes et identifiants
+Site ..> A : demandes / identifiants
 Plateau ..> A : resultats internes
-Plateau --> B : tube dedie (flux physique)
-A ..> B : demande et contexte utile
-B ..> A : prise en charge / resultats
+Plateau --> B : tube dedie\n(flux physique)
+A <..> B : demande / suivi / resultats\n(echanges informatiques)
 A ..> Recipient : restitution autorisee
 legend bottom
 Trait continu : action ou circuit physique

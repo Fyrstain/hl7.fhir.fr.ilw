@@ -15,8 +15,59 @@ releaseLabel: "Draft for discussion"
 license: CC0-1.0
 jurisdiction: urn:iso:std:iso:3166#FR "France"
 language: fr-FR
+dependencies:
+  hl7.terminology.r4: 7.5.0
+  hl7.fhir.uv.extensions.r4: 5.4.1
+  hl7.fhir.uv.tools.r4: 1.3.1
 parameters:
   shownav: 'true'
+  i18n-default-lang: fr-FR
+  path-suppressed-warnings: input/ignoreWarnings.txt
+resources:
+  Patient/ilw-patient:
+    description: "Sujet synthétique ; identité locale sans INS, adresse ni coordonnées réelles."
+  Organization/ilw-lab-a:
+    description: "Organisation fictive portant la demande et la consolidation."
+  Organization/ilw-lab-b:
+    description: "Organisation fictive portant la réalisation sous-traitée."
+  Practitioner/ilw-validator-b:
+    description: "Professionnel fictif de validation biologique chez B."
+  PractitionerRole/ilw-validator-role-b:
+    description: "Rôle professionnel de validation associé au laboratoire B."
+  Specimen/ilw-specimen-internal:
+    description: "Prélèvement interne témoin, distinct du matériel envoyé à B."
+  Specimen/ilw-specimen-external:
+    description: "Même matériel sous-traité identifié chez A et B ; aucun parent créé par le ré-étiquetage."
+  ServiceRequest/ilw-order-local:
+    description: "Demande interne témoin de sérologie VIH."
+  ServiceRequest/ilw-order-a:
+    description: "Demande de sous-traitance émise par A."
+  ServiceRequest/ilw-order-b:
+    description: "Enregistrement B lié à A ; hypothèse de modélisation à deux demandes."
+  Task/ilw-task:
+    description: "Suivi d'exécution de la demande A par B, distinct de la consolidation."
+  Observation/ilw-hiv-result:
+    description: "Détection VIH négative produite en interne dans le cas fictif."
+  Observation/ilw-hiv-index:
+    description: "Index VIH à 0,18 dans le cas fictif ; revue terminologique attendue."
+  Observation/ilw-syph-result:
+    description: "Détection d'anticorps négative produite par B."
+  Observation/ilw-syph-ratio:
+    description: "Ratio à 0,04 produit par B ; représentation sans dimension proposée."
+  Observation/ilw-syph-conclusion:
+    description: "Conclusion narrative B ; codage de la conclusion laissé à la revue du GT."
+  DiagnosticReport/ilw-report-b:
+    description: "Compte rendu B associé à ses résultats et à son rôle de validation."
+  DiagnosticReport/ilw-report-a:
+    description: "Démonstrateur limité de consolidation A, sans transfert d'attribution des résultats B."
+  Provenance/ilw-provenance-a:
+    description: "Lien entre le rapport consolidé A et le compte rendu source B."
+  Bundle/ilw-case02-rejected:
+    name: "ILW-02 — refus avant acceptation"
+    description: "Collection hypothétique de six ressources, sans résultat ni réception physique chez B."
+  Bundle/ilw-case04-preliminary:
+    name: "ILW-04 — résultat préliminaire"
+    description: "Collection hypothétique de quinze ressources ; aucune conclusion finale ni consolidation anticipée."
 pages:
   index.md:
     title: Accueil
@@ -28,6 +79,8 @@ pages:
     title: Cas métier de référence
   workflow.md:
     title: Processus et états
+  diagrams.md:
+    title: Schémas de conception
   logical-model.md:
     title: Modèle logique
   fhir-design.md:
@@ -51,6 +104,7 @@ menu:
     Acteurs: actors.html
     Cas de référence: use-case.html
     Processus: workflow.html
+    Schémas: diagrams.html
     Modèle logique: logical-model.html
   Conception FHIR:
     Modélisation: fhir-design.html

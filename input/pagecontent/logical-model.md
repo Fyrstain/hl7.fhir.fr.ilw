@@ -1,6 +1,6 @@
 # Modèle logique
 
-Le modèle logique est indépendant du transport et ne présuppose pas de ressources FHIR. Son implémentation en FSH produit une `StructureDefinition` de type `logical` : [FrIlwReferral](StructureDefinition-fr-ilw-referral.html).
+Le modèle logique est indépendant du transport. Son implémentation en FSH produit une `StructureDefinition` de type `logical` : [FrIlwReferral](StructureDefinition-FrIlwReferral.html). Le modèle exprime les concepts métier ; les correspondances vers les ressources FHIR sont une couche distincte.
 
 ![Entités métier et relations](ilw-logical.svg)
 
