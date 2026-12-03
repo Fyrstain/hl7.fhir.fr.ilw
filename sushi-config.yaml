@@ -11,17 +11,17 @@ experimental: true
 version: 0.1.0
 fhirVersion: 4.0.1
 copyrightYear: 2026+
-releaseLabel: "Draft for discussion"
+releaseLabel: "Brouillon pour discussion"
 license: CC0-1.0
-jurisdiction: urn:iso:std:iso:3166#FR "France"
-language: fr-FR
+jurisdiction: urn:iso:std:iso:3166#FR
+language: fr
 dependencies:
   hl7.terminology.r4: 7.5.0
   hl7.fhir.uv.extensions.r4: 5.4.1
   hl7.fhir.uv.tools.r4: 1.3.1
 parameters:
   shownav: 'true'
-  i18n-default-lang: fr-FR
+  i18n-default-lang: fr
   path-suppressed-warnings: input/ignoreWarnings.txt
 resources:
   Patient/ilw-patient:
