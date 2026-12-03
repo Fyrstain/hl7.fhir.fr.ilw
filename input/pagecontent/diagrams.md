@@ -10,15 +10,15 @@ Le site préleveur, le plateau associé et le rôle de consolidateur sont distin
 
 ## Séquence du cas de référence
 
-![Séquence métier du cas nominal et variante de refus](ilw-sequence.svg)
+![Séquence métier du nominal ILW-01 et du refus ILW-02](ilw-sequence.svg)
 
-Les heures 09:45, 10:00, 18:00 et 18:30 viennent du scénario source. Le protocole de transmission, l'acceptation explicite et le refus sont des éléments proposés pour concevoir le futur contrat.
+Les heures 09:45, 10:00, 18:00 et 18:30 viennent du scénario source. Le protocole de transmission, l'acceptation explicite et le refus sont des éléments proposés. La branche ILW-02 intervient avant le transfert physique, conformément à sa collection d'exemples : aucun identifiant B du tube ni horodatage de réception B n'y est créé.
 
 ## Activité et décisions
 
 ![Activité proposée du circuit de sous-traitance](ilw-activity.svg)
 
-La vue montre les branches de réalisation interne et externe. Le refus clôt ici la branche externe de ce scénario, pas les examens internes ni le dossier clinique global. Les suites possibles doivent être décidées par A.
+La vue distingue les examens internes de la sous-traitance. Un refus de B ne termine pas le travail interne de A. La branche de refus rejoint donc le processus général ; A conserve ses résultats internes et décide de la suite de la demande externe. Le contrôle d'un tube non conforme après réception constitue une autre variante, non représentée ici.
 
 ## Cycle de vie de l'exécution
 

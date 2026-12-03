@@ -13,7 +13,7 @@ rectangle "Laboratoire A" {
 rectangle "Laboratoire B\nSGL B / realisation / validation" as B
 actor "Destinataire autorise\nRole a confirmer" as Recipient
 Patient --> Site : se presente
-Site --> Plateau : materiel interne
+Site --> Plateau : materiel preleve
 Site ..> A : demandes / identifiants
 Plateau ..> A : resultats internes
 Plateau --> B : tube dedie\n(flux physique)
