@@ -1,0 +1,29 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+title ILW - Cycle de la tache propose (distinct de l'etat du tube)
+[*] --> requested
+requested --> received : demande recue techniquement
+received --> accepted : prise en charge metier
+received --> rejected : refus avant acceptation
+accepted --> in_progress : execution
+state "in-progress" as in_progress
+in_progress --> completed : resultat / compte rendu disponibles
+accepted --> failed : impossibilite apres acceptation
+in_progress --> failed : echec motive
+accepted --> cancelled : annulation acceptee
+rejected --> [*]
+completed --> [*]
+failed --> [*]
+cancelled --> [*]
+note right of received
+Task.received : reception de la demande.
+La reception physique du tube est
+Specimen.receivedTime, evenement distinct.
+end note
+note right of completed
+Ne signifie pas "consolide par A".
+Correction et nouvelle execution :
+politique a arbitrer, historique conserve.
+end note
+@enduml

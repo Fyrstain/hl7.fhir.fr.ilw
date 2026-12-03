@@ -1,26 +1,21 @@
-# Temporary folders #
-#####################
-temp
-template
-output
-fsh-generated
-input-cache
-local-template
-
-# Don't commit this because it's so large #
-###########################################
-/input-cache/org.hl7.fhir.publisher.jar
-/input-cache/publisher.jar
-
-# Windows generated files #
-###########################
+# Build output and caches
+temp/
+template/
+output/
+fsh-generated/
+input-cache/
+local-template/
+node_modules/
+qa/
+publisher.jar
+*.log
+__pycache__/
+# Derived examples and diagrams (built by CI from versioned sources)
+input/examples/Bundle-ilw-case02-rejected.json
+input/examples/Bundle-ilw-case04-preliminary.json
+input/images/ilw-*.svg
+# OS and editor files
 Thumbs.db
-
-# OS generated files #
-######################
 .DS_Store
 .DS_Store?
-
-# backup files #
-################
 *.bak

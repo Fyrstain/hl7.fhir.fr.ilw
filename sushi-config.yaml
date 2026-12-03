@@ -1,39 +1,64 @@
-id: hl7.fhir.fr.example
-canonical: http://hl7.fr/fhir/fr/example
-name: ExampleIG
-title: Exemple d'IG Français
+id: hl7.fhir.fr.ilw
+canonical: http://hl7.fr/fhir/fr/ilw
+name: FrIlw
+title: "Circuit inter-laboratoires de biologie médicale — conception"
+description: "Proposition de conception FHIR du circuit de sous-traitance biologique, pour discussion du GT Bio on FHIR."
 publisher:
-  name: Interop'Santé
-  url: http://interopsante.org/
-contact:
-  - name: InteropSanté
-    telecom:
-      - system: email
-        value: fhir@interopsante.org
-        use: work
+  name: "Interop'Santé"
+  url: https://www.interopsante.org/
 status: draft
+experimental: true
 version: 0.1.0
 fhirVersion: 4.0.1
-copyrightYear: 2024+
-releaseLabel: ci-build
-jurisdiction: urn:iso:std:iso:3166#FR "FRANCE"
-
+copyrightYear: 2026+
+releaseLabel: "Draft for discussion"
+license: CC0-1.0
+jurisdiction: urn:iso:std:iso:3166#FR "France"
+language: fr-FR
 parameters:
   shownav: 'true'
-
-
-# dependencies:
-#   ans.fr.nos: latest
-
 pages:
-    index.md:
-        title: Accueil
-    downloads.md:
-        title: Téléchargement du guide
+  index.md:
+    title: Accueil
+  scope.md:
+    title: Périmètre et concepts
+  actors.md:
+    title: Acteurs et responsabilités
+  use-case.md:
+    title: Cas métier de référence
+  workflow.md:
+    title: Processus et états
+  logical-model.md:
+    title: Modèle logique
+  fhir-design.md:
+    title: Modélisation FHIR
+  interactions.md:
+    title: Interactions candidates
+  examples.md:
+    title: Exemples
+  decisions.md:
+    title: Décisions et questions
+  references.md:
+    title: Sources et alignement
+  validation.md:
+    title: Validation et checklist
+  downloads.md:
+    title: Téléchargements
 menu:
-    Accueil: index.html
-    Ressources de conformité: artifacts.html
-    Documentations: 
-        Documentation des IGs: new-tab https://interop.esante.gouv.fr/ig/documentation/
-        Site d'InteropSanté: new-tab https://www.interopsante.org/
-        Téléchargements: downloads.html
+  Accueil: index.html
+  Conception métier:
+    Périmètre: scope.html
+    Acteurs: actors.html
+    Cas de référence: use-case.html
+    Processus: workflow.html
+    Modèle logique: logical-model.html
+  Conception FHIR:
+    Modélisation: fhir-design.html
+    Interactions: interactions.html
+    Exemples: examples.html
+    Artefacts: artifacts.html
+  Relecture:
+    Décisions: decisions.html
+    Sources: references.html
+    Validation: validation.html
+    Téléchargements: downloads.html

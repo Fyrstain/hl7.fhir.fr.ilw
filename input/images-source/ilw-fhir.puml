@@ -1,0 +1,37 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam classAttributeIconSize 0
+hide methods
+title ILW - Graphe FHIR R4 candidat (pas un contrat de transport)
+class "Patient" as Patient
+class "ServiceRequest A" as A
+class "ServiceRequest B" as B
+class "Task" as T
+class "Specimen\nidentifiants A/B" as S
+class "Observation B\nproducteur = B" as O
+class "DiagnosticReport B" as RB
+class "DiagnosticReport A\nconsolidation" as RA
+class "Provenance" as P
+class "PractitionerRole B" as PR
+A --> Patient : subject
+B --> A : basedOn
+T --> A : focus
+T --> B : input.valueReference
+A --> S : specimen
+B --> S : specimen
+O --> B : basedOn
+O --> S : specimen
+RB --> B : basedOn
+RB --> O : result
+RB --> PR : resultsInterpreter
+T --> RB : output.valueReference
+RA --> O : result (origine B conservee)
+P --> RA : target
+P --> RB : entity.what (source)
+note bottom of S
+Re-etiquetage : pas de parent.
+IDs techniques du jeu seulement ;
+identites distribuees a specifier.
+end note
+@enduml
