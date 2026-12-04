@@ -42,22 +42,27 @@ jobs:
           sushi --version | tee qa/tool-versions.txt
           java -version 2>> qa/tool-versions.txt
           plantuml -version >> qa/tool-versions.txt
-      - name: Compile FSH
-        run: sushi . 2>&1 | tee qa/sushi.log
-      - name: Derive scenario examples
-        run: python3 scripts/derive_examples.py
-      - name: Test scenario coherence
-        run: python3 scripts/test_design.py
+      - name: Check committed inputs on a clean checkout
+        run: |
+          test ! -d fsh-generated
+          git ls-files --error-unmatch input/examples/Bundle-ilw-case02-rejected.json input/examples/Bundle-ilw-case04-preliminary.json
       - name: Render diagrams
         run: plantuml -charset UTF-8 -failfast2 -tsvg -o ../images input/images-source/*.puml
       - name: Get pinned Publisher
         run: |
           curl --fail --location --retry 3 https://github.com/HL7/fhir-ig-publisher/releases/download/3.0.9/publisher.jar -o publisher.jar
           echo '4f111b071ae3045c041b01f2da0444df80d7784285c3848584db5acf04e7abb0  publisher.jar' | sha256sum --check -
-      - name: Build and validate IG
+      - name: Build from clean checkout without deriving examples
         run: java -Xmx4g -jar publisher.jar -ig ig.ini 2>&1 | tee qa/publisher.log
       - name: Check Publisher errors
         run: python3 scripts/check_publisher_qa.py
+      - name: Test scenario coherence
+        run: python3 scripts/test_design.py
+      - name: Check committed example reproducibility
+        run: python3 scripts/check_example_reproducibility.py
+      - name: Record dependency definitions
+        if: always()
+        run: python3 scripts/capture_dependencies.py
       - name: Retain evidence and rendered guide
         if: always()
         uses: actions/upload-artifact@v4

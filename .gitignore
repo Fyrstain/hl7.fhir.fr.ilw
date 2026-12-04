@@ -1,21 +1,17 @@
-# Build output and caches
-temp/
-template/
-output/
-fsh-generated/
-input-cache/
-local-template/
-node_modules/
-qa/
-publisher.jar
+# Build output and tooling
+/temp/
+/template/
+/output/
+/fsh-generated/
+/input-cache/
+/local-template/
+/node_modules/
+/qa/
+/publisher.jar
 *.log
-__pycache__/
-# Derived examples and diagrams (built by CI from versioned sources)
-input/examples/Bundle-ilw-case02-rejected.json
-input/examples/Bundle-ilw-case04-preliminary.json
-input/images/ilw-*.svg
-# OS and editor files
+# Derived examples are intentionally versioned for a clean Publisher build.
+/input/images/*.svg
 Thumbs.db
 .DS_Store
-.DS_Store?
 *.bak
+__pycache__/
