@@ -1,44 +1,41 @@
 # Exemples et couverture
 
-Les exemples sont **synthétiques, expérimentaux et sans usage clinique**. Ils illustrent les choix D04 à D10, sans constituer un contrat de production ni un compte rendu exhaustif du cas source.
+Tous les exemples sont **synthétiques, expérimentaux et sans usage clinique**. Deux familles sont distinguées : collections de workflow sur la base R4 et document de conformité aux profils ILW hérités d'Europe, avec validation FR Core des acteurs.
 
-## ILW-01 : sous-traitance nominale
+## Collections de workflow : base R4
 
-Le [Bundle final](Bundle-ilw-case01-final.html) est une collection autonome de 19 ressources. Il relie un sujet fictif, deux organisations, un biologiste et son rôle, deux échantillons distincts, trois demandes, une tâche, cinq résultats, deux comptes rendus et la provenance de consolidation.
+Ces trois collections restent volontairement des illustrations métier. Elles ne déclarent pas les nouveaux profils ILW EU/FR et ne doivent pas être présentées comme des documents européens.
 
-| Étape logique | Ressource / information |
-| --- | --- |
-| Demande interne témoin | `ilw-order-local` : VIH, réalisé chez A. |
-| Demande sous-traitée | `ilw-order-a` : code de demande A ; `ilw-order-b` : code B et lien `basedOn`. |
-| Matériel | `ilw-specimen-internal` et `ilw-specimen-external` sont distincts. Le second porte des identifiants A/B, sans `parent`. |
-| Résultats internes | VIH négatif ; index 0,18. |
-| Résultats B | Détection négative ; ratio 0,04 ; conclusion narrative. |
-| Restitution B | `ilw-report-b`, producteur B, rôle de validation B. |
-| Consolidation A | `ilw-report-a` réutilise les Observations B ; `ilw-provenance-a` identifie le rapport source. |
-| Exécution | `ilw-task` est terminée chez B. Cet état ne signifie pas que A a consolidé. |
+| Scénario | Taille | Contenu et limite |
+| --- | --- | --- |
+| [ILW-01 nominal](Bundle-ilw-case01-final.html) | 19 ressources | Demandes A/B, sous-traitance syphilis, témoin VIH interne, résultats et consolidation A. |
+| [ILW-02 refus](Bundle-ilw-case02-rejected.html) | 6 ressources | Refus avant acceptation, sans résultats, réception physique ou identifiant d'échantillon attribué par B. |
+| [ILW-04 préliminaire](Bundle-ilw-case04-preliminary.html) | 15 ressources | Task en cours, demande active, compte rendu et détection préliminaires ; ni ratio, ni conclusion finale, ni consolidation anticipée. |
 
-Les identifiants `https://example.org/...` sont des espaces de noms fictifs. L'identité nationale, la date de naissance exacte, l'adresse, les téléphones et les coordonnées professionnelles de la pièce jointe ne sont pas repris.
+Dans le nominal, deux échantillons distincts servent aux analyses internes et à la sous-traitance. L'échantillon externe conserve ses identifiants A/B sans `parent`. Le rapport consolidé réutilise les Observations B sans en changer le producteur ; Provenance identifie le rapport source. Un Task terminé chez B n'est pas un accusé de consolidation par A.
 
-**Temps ajoutés au démonstrateur :** 17:00 pour les résultats internes, 19:00 pour la disponibilité des résultats B et 20:00 pour la consolidation. La source ne donne pas ces heures. Le fuseau `+02:00` des exemples est une hypothèse explicite pour la date du scénario. `DiagnosticReport.issued` désigne la mise à disposition du compte rendu ; il ne remplace pas un horodatage de signature biologique.
+Le cas fictif fourni donne les valeurs VIH négatif/index 0,18 et les résultats de syphilis négatifs/ratio 0,04. **Les heures 17:00, 19:00 et 20:00 sont ajoutées au démonstrateur**, pas issues de la source. Le fuseau `+02:00` est une hypothèse explicite pour la date du scénario. `DiagnosticReport.issued` indique la mise à disposition, pas une signature biologique.
 
-## ILW-02 : refus avant acceptation métier
+Le refus et le résultat préliminaire sont des variantes proposées, non des recommandations cliniques. Leur politique d'usage doit être validée par les biologistes.
 
-Le générateur `scripts/derive_examples.py` produit [une collection de refus](Bundle-ilw-case02-rejected.html) à partir des ressources du nominal. La demande A reste active dans cette hypothèse, afin que A puisse décider de la suite. La Task est `rejected`, avec motif ; aucun résultat n'est créé. Les identifiants et dates de réception B du tube sont retirés, puisqu'ils ne sont pas connus dans cette variante.
+## Document de conformité ILW EU/FR
 
-Le motif et l'heure de refus sont ajoutés pour le test : ils ne figurent pas dans le cas fourni. Un refus métier n'est pas assimilé à une erreur HTTP.
+Le [document `ilw-eu-document`](Bundle-ilw-eu-document.html) utilise le profil [FrIlwDocument](StructureDefinition-fr-ilw-document.html), dérivé du Bundle européen de laboratoire. Ses dix ressources sont : une Composition, un DiagnosticReport, un Patient, deux Organization, un Practitioner, un PractitionerRole, un Specimen, un ServiceRequest et une Observation.
 
-## ILW-04 : résultat préliminaire
+La Composition est la première entrée ; son identifiant et son type correspondent au DiagnosticReport. Le lien du DiagnosticReport vers la Composition est présent. Les références cliniques pointent vers des profils ILW, et les quatre profils d'acteurs imposent en plus leurs profils FR Core.
 
-Le même générateur produit [une collection préliminaire](Bundle-ilw-case04-preliminary.html). La Task est `in-progress`, la demande reste active, le rapport B est `preliminary` et ne contient qu'un résultat lui-même préliminaire. Le ratio, la conclusion et le rapport consolidé ne sont pas présentés comme déjà disponibles.
+Le résultat est limité au **ratio sérologique de démonstration à 0,04**. Il ne s'agit pas de la conversion exhaustive de la collection nominale, de la conclusion clinique complète ni d'une preuve de gestion des corrections. Le contenant n'est pas projeté ; les exigences européennes relatives au Device devront être remplies pour l'inclure.
 
-Il s'agit d'une variante technique proposée, pas d'une recommandation de rendu anticipé en biologie. La politique de communication des résultats préliminaires doit être validée par les biologistes.
+La date de naissance inconnue est représentée explicitement par une extension `data-absent-reason`. L'identifiant patient est local et de type `PI`, avec `use`. Aucun INS, RPPS, FINESS, lieu de naissance ou contact réel n'est fabriqué.
 
 ## Limites assumées
 
-Le VHB, les recherches urinaires/pharyngées, le transfert d'urine, le scan du questionnaire et les données de facturation restent décrits dans le narratif mais ne sont pas instanciés. Les variantes de correction, annulation, filiation biologique et cascade ne sont pas présentées comme testées de bout en bout. Le rapport consolidé du démonstrateur ne doit donc pas être confondu avec la restitution complète du cas source.
+Le VHB, les recherches urinaires/pharyngées, le transfert d'urine, le scan du questionnaire et la facturation restent dans le narratif sans exemples exhaustifs. Les corrections, annulations, filiations et cascades ne sont pas annoncées comme testées entre SIL. Les trois collections ne sont pas devenues conformes à EU/FR par le seul ajout de dépendances.
 
-## Reproduction
+Un Bundle `collection` ne possède pas d'instructions `entry.request` : **ne pas l'envoyer comme une transaction**. Un Bundle `document` est un document clinique ; son type ne définit pas à lui seul un protocole de transport.
 
-Compiler avec SUSHI, lancer le générateur puis les tests avant IG Publisher ; les commandes exactes sont dans le README. Les collections dérivées sont régénérées depuis le nominal, pas maintenues à la main. Leur absence avant génération est attendue. La CI les publie dans le site et conserve les sorties comme artefacts de contrôle.
+## Construction depuis un clone propre
 
-Un Bundle `collection` ne possède pas d'instructions `entry.request` : **ne pas l'envoyer à la racine d'un serveur comme une transaction**. Un futur contrat d'échange devra produire et tester ses propres payloads.
+Les JSON des variantes refus et préliminaire sont maintenant **versionnés dans `input/examples`**, et Publisher les trouve sans lancer Python. Le générateur reste disponible pour leur maintenance : après modification du nominal, les régénérer et committer leurs changements. La CI construit d'abord le clone propre, puis compare les fichiers versionnés à leur régénération, en restaurant les entrées après contrôle.
+
+Le nouveau document et ses profils sont écrits en FSH et compilés par SUSHI, automatiquement appelé par Publisher. Les instructions Windows et le diagnostic du Bundle manquant sont dans `docs/build-clean-checkout.md` du dépôt.

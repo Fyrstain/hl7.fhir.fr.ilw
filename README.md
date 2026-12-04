@@ -1,41 +1,45 @@
 # ILW — circuit inter-laboratoires de biologie médicale
 
-Proposition de conception FHIR R4 pour le GT Bio on FHIR. **Brouillon expérimental, pas un standard approuvé ni une solution de production.** Le cas de référence est une sous-traitance partielle de sérologie, adaptée du cas fictif du GT. Les documents privés ne sont pas publiés.
+Conception FHIR R4 pour le GT Bio on FHIR. **Brouillon expérimental, pas un standard approuvé ni une solution de production.** Le cas de référence est une sous-traitance partielle de sérologie, adaptée du cas fictif du GT. Les documents privés ne sont pas publiés.
 
 ## Lire et relire
 
-Commencer par `input/pagecontent/use-case.md`, puis `actors.md`, `logical-model.md`, `fhir-design.md`, `examples.md` et `decisions.md`. La matrice `docs/requirements-traceability.md` relie sources, exigences, artefacts et tests. `docs/validation-report.md` décrit les preuves et limites de validation.
+Commencer par `input/pagecontent/use-case.md`, `actors.md`, `logical-model.md`, `fhir-design.md`, `examples.md` et `decisions.md`. La matrice `docs/requirements-traceability.md` relie sources, exigences, artefacts et tests. `docs/validation-report.md` conserve l'historique des contrôles ; les checks de la PR décrivent le commit courant.
 
-## Construire
+## Construire depuis un clone propre
 
-Prérequis : Node.js 22, Python 3.11+, Java 21, Ruby/Jekyll, Graphviz et PlantUML. La CI documente les versions utilisées. Le template Interop'Santé du dépôt est conservé ; sa politique de publication et le canonique restent à confirmer par les mainteneurs.
+Prérequis de construction : Node.js 22, SUSHI 3.21.1, Java 21, Ruby/Jekyll 4.3.4, Graphviz et PlantUML. Python 3.11+ est nécessaire aux contrôles et à la maintenance des variantes, **pas à leur chargement par Publisher**. Voir `docs/build-clean-checkout.md` pour le correctif Windows.
 
 ```sh
 npm install --global fsh-sushi@3.21.1
-sushi .
-python3 scripts/derive_examples.py
-python3 scripts/test_design.py
 mkdir -p input/images
 plantuml -charset UTF-8 -tsvg -o ../images input/images-source/*.puml
 # Installer IG Publisher 3.0.9 et Jekyll comme dans la CI, puis :
-java -jar publisher.jar -ig ig.ini
+java -Xmx4g -jar publisher.jar -ig ig.ini
 python3 scripts/check_publisher_qa.py
+python3 scripts/test_design.py
+python3 scripts/check_example_reproducibility.py
+python3 scripts/test_profile_conformance.py
 ```
 
-SUSHI produit `fsh-generated/`. Le générateur produit les collections dérivées dans `input/examples/` (fichiers générés ignorés par Git). IG Publisher les charge au même titre que les exemples FSH. Les sources ne doivent pas être éditées dans les dossiers générés.
+Publisher appelle SUSHI. Les deux variantes JSON sont versionnées dans `input/examples` : pas de génération préalable cachée. Après modification du nominal, exécuter `sushi .`, puis `python3 scripts/derive_examples.py`, relire et committer les JSON actualisés. Les dossiers `fsh-generated`, `output`, `qa` et les SVG générés ne sont pas les sources à modifier.
 
-## Ce que couvre le démonstrateur
+Sous PowerShell, créer le dossier avec `New-Item -ItemType Directory -Force input/images` et utiliser `py` au lieu de `python3` selon l'installation. Le jar peut se trouver ailleurs : conserver son chemin réel dans la commande Publisher.
 
-19 ressources dans la collection nominale : sous-traitance syphilis, témoin VIH interne, corrélation des demandes A/B, même échantillon ré-étiqueté, résultats B, consolidation et provenance. Deux variantes dérivées couvrent refus avant acceptation et résultats préliminaires. Le narratif garde le reste du cas (VHB, prélèvements urinaires/pharyngés) sans revendiquer des exemples exécutables pour ces parties.
+## Workflow et conformité : deux familles explicites
 
-Les Bundles sont de type `collection`, pas des transactions à poster sur un serveur. Les choix Task, deux ServiceRequest et consolidation sont des propositions explicites. Le code de conclusion syphilis et les ambiguïtés terminologiques restent à examiner.
+Les trois collections historiques sur base R4 contiennent 19, 6 et 15 ressources : nominal, refus et préliminaire. Elles ne revendiquent pas les profils EU/FR.
+
+Dix profils ILW héritent de `hl7.fhir.eu.laboratory#2.1.0` et `hl7.fhir.eu.base#2.0.1`. Les profils Patient, Organization, Practitioner et PractitionerRole imposent aussi FR Core 2.2.0 via `structuredefinition-imposeProfile`. Le document `ilw-eu-document` est un exemple dédié de dix ressources, limité à un ratio sérologique et distinct de la collection de workflow.
+
+Les choix Task, deux ServiceRequest, consolidation et transport restent des propositions. La validation technique des profils ne vaut ni validation clinique des codes ni certification EHDS.
 
 ## Contrôles et CI
 
-`ILW design QA` construit et contrôle chaque push sur `init`/`main` et chaque PR vers `main`. Les rapports et le site sont conservés dans l'artefact `ilw-design-qa`. La publication GitHub Pages existante est réservée à `main` : cette branche de conception ne déclenche pas de publication officielle.
+`ILW design QA` construit d'abord un clone propre sans générateur de variantes. Il vérifie ensuite les erreurs Publisher, les 18 tests de cohérence, la reproductibilité des JSON et l'articulation EU/FR. Le test négatif enlève `PI.use` d'un Patient : attendu valide pour EU seul, invalide pour ILW via FR Core imposé. Les journaux et OperationOutcome sont conservés, et une erreur d'outillage ne compte pas comme un rejet attendu.
 
-Un test de cohérence JSON n'est pas un validateur FHIR ; SUSHI n'est pas une validation métier ; une CI verte ne prouve pas l'interopérabilité entre deux SIL. Les warnings Publisher restent visibles. Toute suppression doit être ciblée et justifiée.
+Les rapports et le site sont dans l'artefact `ilw-design-qa`. La publication Pages reste réservée à `main`. Les warnings restent visibles ; toute suppression doit être ciblée et justifiée. Le succès de la CI ne prouve pas l'interopérabilité entre deux SIL.
 
 ## Contribuer
 
-Travailler sur une branche, relier chaque modification à une exigence et ouvrir une PR. Ne pas copier de courriel, pièce jointe privée, identifiant national, donnée patient réelle ou secret dans le dépôt. Marquer chaque ajout comme source, proposition ou décision du GT datée. Ne pas fusionner une proposition en prétendant un consensus absent.
+Travailler sur une branche, relier les changements aux exigences et ouvrir une PR. Ne pas publier de mail, pièce jointe privée, identifiant national réel ou secret. Marquer source, proposition et décision datée du GT. Ne pas fusionner une proposition en prétendant un consensus absent.

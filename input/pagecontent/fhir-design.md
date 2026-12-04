@@ -1,48 +1,75 @@
-# Modélisation FHIR R4 — propositions
+# Modélisation FHIR R4 et articulation EU / FR
 
-La version R4 4.0.1 est conservée. Le modèle logique vient avant les profils : cette contribution n'ajoute pas de profil Patient artificiel ni d'extension sans besoin établi. Les exemples utilisent les ressources de base R4 et ne déclarent pas une conformité à un profil européen ou français qui n'a pas été validée.
+La version R4 4.0.1 est conservée. Deux niveaux sont explicitement séparés : les collections historiques illustrent le **workflow** sur la base R4 ; une famille de profils et un document dédié expriment la **conformité des données** à HL7 Europe Laboratory et à FR Core. La première livraison ne faisait pas cet héritage : cette révision l'ajoute réellement, sans requalifier rétroactivement les anciennes collections.
 
-## Mapping et alternatives
+## Héritage européen et validation française supplémentaire
 
-| Concept | Représentation candidate | Décision proposée / limite |
+Les versions sont figées dans `sushi-config.yaml` : `hl7.fhir.eu.laboratory#2.1.0`, `hl7.fhir.eu.base#2.0.1`, `hl7.fhir.fr.core#2.2.0`. Les définitions de ces packages, et non uniquement les sources d'une branche de développement, ont été examinées.
+
+| Profil ILW | Parent européen effectif | Profil FR Core imposé en plus |
 | --- | --- | --- |
-| Sujet | `Patient.identifier` | Identifiant synthétique local, jamais un INS inventé. |
-| Organisations A/B | `Organization` | Rôles fonctionnels ; aucune hiérarchie nationale supposée. |
-| Biologiste B | `PractitionerRole` associé à B | La responsabilité de validation est distincte du système émetteur. |
-| Demande enregistrée par A | `ServiceRequest` | `intent = order`; le cas sans ordonnance n'oblige pas à inventer une prescription médicale. |
-| Enregistrement d'exécution B | Deuxième `ServiceRequest`, `basedOn` vers A | Hypothèse illustrée. Alternative : une demande partagée avec identifiants placer/filler ; Q02. |
-| Suivi de sous-traitance | `Task.focus` vers la demande A ; `Task.input` vers l'enregistrement B | Sépare l'activité et la demande ; ni serveur central ni transport imposé. |
-| Échantillon connu sous deux numéros | Un `Specimen`, plusieurs `identifier` | Une ressource commune dans le jeu d'exemples ; les serveurs réels peuvent avoir des identités techniques distinctes. |
-| Dérivation biologique | `Specimen.parent` | Seulement si un dérivé est réellement créé. |
-| Contenant | `Specimen.container.identifier` | Ne pas confondre identifiant du tube et identifiant du dossier. |
-| Résultat élémentaire | `Observation` | `basedOn`, `specimen`, `performer`, code, valeur, méthode, interprétation et intervalle selon disponibilité. |
-| Compte rendu B | `DiagnosticReport` | `basedOn` vers la demande B et `result` vers les observations B. |
-| Restitution consolidée A | `DiagnosticReport` distinct | Réutilise les observations B sans en changer `performer`; les résultats internes restent distincts. |
-| Source de la consolidation | `Provenance.entity` avec rôle `source` | Cible le rapport A et désigne le rapport B ; ceci n'est pas une signature numérique. |
-| Document clinique | `Composition` + `Bundle.type = document`, si retenu | Non nécessaire pour une collection de démonstration ; ne pas assimiler un DiagnosticReport seul à un document FHIR. |
-| Traçabilité de sécurité | `AuditEvent` | Accès et événements de sécurité, pas remplacement de Provenance. |
-| Erreur technique | `OperationOutcome` | Ne remplace pas un refus métier structuré dans le workflow. |
+| [Patient](StructureDefinition-fr-ilw-patient.html) | `patient-eu-core` | `fr-core-patient` 2.2.0 |
+| [Organisation](StructureDefinition-fr-ilw-organization.html) | `organization-eu-core` | `fr-core-organization` 2.2.0 |
+| [Professionnel](StructureDefinition-fr-ilw-practitioner.html) | `practitioner-eu-core` | `fr-core-practitioner` 2.2.0 |
+| [Rôle professionnel](StructureDefinition-fr-ilw-practitioner-role.html) | `practitionerRole-eu-core` | `fr-core-practitioner-role` 2.2.0 |
+| [Demande](StructureDefinition-fr-ilw-service-request.html) | `ServiceRequest-eu-lab` | Pas de profil générique correspondant dans le package retenu |
+| [Échantillon](StructureDefinition-fr-ilw-specimen.html) | `Specimen-eu-lab` | Idem |
+| [Résultat](StructureDefinition-fr-ilw-observation.html) | `Observation-resultslab-eu-lab` | Ne pas imposer un profil de signes vitaux à la biologie |
+| [Compte rendu](StructureDefinition-fr-ilw-diagnostic-report.html) | `DiagnosticReport-eu-lab` | Pas de profil générique correspondant |
+| [Composition](StructureDefinition-fr-ilw-composition.html) | `Composition-eu-lab` | Pas de profil générique correspondant |
+| [Document](StructureDefinition-fr-ilw-document.html) | `Bundle-eu-lab` | La validation française porte sur les acteurs référencés |
 
-## Pourquoi deux demandes dans l'exemple ?
+Chaque profil n'a qu'un `baseDefinition` : son parent européen. L'extension officielle `structuredefinition-imposeProfile`, portée par la StructureDefinition, impose une validation **ET** contre le profil FR Core. Elle ne fusionne pas automatiquement le snapshot français dans celui du profil ILW. Ce n'est ni une simple déclaration dans `meta.profile`, ni une alternative `Reference(EU or FR)`.
 
-Le cas donne deux codes de demande et deux enregistrements locaux. Le démonstrateur les représente par une demande A et une demande d'exécution B liée par `basedOn`. Ce choix rend la filiation explicite mais n'est pas imposé comme modèle final. La solution alternative d'une seule demande avec plusieurs identifiants peut être préférable selon le contrat d'autorité et les modalités d'échange. Elle doit être arbitrée avant de figer des profils.
+```fsh
+Profile: FrIlwPatient
+Parent: http://hl7.eu/fhir/base/StructureDefinition/patient-eu-core
+* ^extension[+].url = "http://hl7.org/fhir/StructureDefinition/structuredefinition-imposeProfile"
+* ^extension[=].valueCanonical = "https://hl7.fr/ig/fhir/core/StructureDefinition/fr-core-patient|2.2.0"
+```
 
-Le `Task` suit la prise en charge de la demande A. Son `input` désigne l'enregistrement B et son `output` le compte rendu B. Un `Task.completed` n'est pas l'accusé de consolidation par A.
+Les références vers Patient, Organization, Practitioner et PractitionerRole sont resserrées vers les profils ILW appropriés. La validation d'une instance doit donc respecter l'ensemble des contraintes applicables ; les contradictions éventuelles doivent être résolues, pas masquées. Les profils restent expérimentaux et ciblés sur le cas humain de cet IG.
 
-## Résultats et consolidation
+`Task` reste une ressource de workflow de base R4 : un profil européen de **rapport de laboratoire** ne remplace pas un contrat d'exécution inter-SIL. Aucun parent européen ou FR Core inexistant n'est fabriqué pour cette ressource.
 
-`DiagnosticReport.result` référence des Observations, pas un autre DiagnosticReport. Le rapport consolidé référence donc les observations utiles ; `Provenance.entity.what` conserve le lien vers le rapport externe. Pour une restitution documentaire, il faudra spécifier Composition, Bundle document, présentation et gestion des versions.
+## Conséquences concrètes de l'héritage
 
-L'exemple utilise des références non versionnées pour sa lisibilité statique. **Ce n'est pas une stratégie suffisante pour conserver la preuve d'une version clinique en production.** Q05 doit fixer les références versionnées, identifiants de version ou copies immuables attendus.
+Le profil européen de DiagnosticReport exige un lien vers une Composition via l'extension R5 réutilisée en R4. Le document exige notamment une Composition en première entrée, un DiagnosticReport, des références cohérentes et une concordance de leurs identifiants et types. Le [document ILW EU/FR](Bundle-ilw-eu-document.html) illustre ces exigences avec dix ressources liées.
 
-## Terminologies
+Le patient européen exige une date de naissance : lorsque celle-ci n'est pas disponible dans l'exemple, l'absence est explicite avec `data-absent-reason = unknown`, sans date inventée. L'identifiant patient local est typé `PI` et possède son `use`, requis pour cette slice par FR Core.
 
-Les codes locaux de demande sont séparés des codes locaux de résultats, même lorsque leurs libellés se ressemblent. Le ratio, la détection et la conclusion ne sont pas les trois codages équivalents d'une même Observation.
+Le profil européen Specimen impose une référence Device lorsqu'un `container` est présent. La projection documentaire minimale n'inclut pas le contenant ; elle ne prétend donc pas porter la traçabilité logistique complète. Une projection complète devra représenter le Device et préserver les identifiants du contenant, sans supprimer une contrainte héritée pour contourner la validation.
 
-Les codes LOINC de l'exemple sont ceux du cas source, sans allégation d'alignement terminologique complet. Le ratio de la sérologie est présenté comme quantité sans dimension (UCUM `1`) dans le démonstrateur ; le choix de représentation et les éventuelles unités instrumentales doivent être validés par le GT. Les intervalles sont repris en texte lorsqu'une normalisation introduirait une interprétation non validée.
+## Mapping métier et alternatives
 
-Un ConceptMap pourra formaliser les correspondances après validation sémantique ; un simple rapprochement de libellés ne justifie pas une équivalence. Aucun ValueSet national, code d'accréditation ou traduction SNOMED CT n'est inventé.
+| Concept | Représentation | Choix ou limite |
+| --- | --- | --- |
+| Sujet | `Patient.identifier` | Identifiant local qualifié ; aucun INS inventé. |
+| Laboratoires A/B | `Organization` | Demandeur, exécutant et consolidateur restent des responsabilités distinctes. |
+| Biologiste B | `PractitionerRole` associé à B | Responsable d'interprétation, distinct du système émetteur. |
+| Demande A / enregistrement B | `ServiceRequest`, éventuellement lié par `basedOn` | Deux ressources dans le démonstrateur de workflow ; une demande partagée reste une alternative Q02. |
+| Exécution | `Task.focus` vers A, `input` vers B, `output` vers le rapport B | Un `Task.completed` ne signifie pas que A a consolidé. |
+| Échantillon sous plusieurs numéros | `Specimen.identifier` | Les identifiants A/B ne créent pas à eux seuls un nouvel échantillon. |
+| Dérivation biologique | `Specimen.parent` | Seulement si une dérivation réelle existe. |
+| Résultat élémentaire | `Observation` | Conserver code, valeur, méthode, unité, interprétation, specimen et producteur. |
+| Compte rendu B | `DiagnosticReport` et `Composition` pour la projection européenne | Rapports et données élémentaires ne sont pas interchangeables. |
+| Consolidation A | Rapport distinct et `Provenance` | B reste le producteur de ses Observations. |
+| Audit / erreur | `AuditEvent` / `OperationOutcome` | Ni preuve d'origine clinique ni refus métier à eux seuls. |
 
-## Réutilisation des standards
+## Consolidation, identité et versions
 
-Voir [l'analyse des sources](references.html). Les travaux HL7 Europe Laboratory Report servent de cible d'alignement pour les résultats, pas de remplacement du workflow de sous-traitance. Une dépendance sera ajoutée avec une version précise, une matrice d'écart et des exemples effectivement validés.
+`DiagnosticReport.result` référence des Observations, pas un autre DiagnosticReport. Le rapport consolidé du workflow réutilise donc les observations utiles ; `Provenance.entity.what` conserve le lien vers le rapport externe. L'exemple documentaire supplémentaire représente le rapport de B uniquement, pas la consolidation intégrale de A.
+
+Les références non versionnées des exemples sont destinées à la lecture statique. **Elles ne définissent pas une stratégie suffisante de preuve des versions cliniques en production.** Q05 doit fixer références versionnées, identifiants de versions ou copies immuables, puis tester la propagation des corrections.
+
+## Terminologies et portée de la validation
+
+Un code de demande, un code de détection, un ratio et une conclusion ne sont pas des codages équivalents d'un même résultat. Les codes cliniques repris du cas restent soumis à une revue terminologique indépendante. Les unités sans dimension et les intervalles en texte ne doivent pas être convertis implicitement en une interprétation clinique différente.
+
+La compilation et la validation structurelle ne prouvent ni l'exactitude clinique d'un mapping ni une conformité réglementaire globale à l'EHDS. Ici, « européen » désigne les packages HL7 Europe nommés et versionnés. Un ConceptMap ne sera ajouté qu'après validation sémantique des correspondances.
+
+## Vérification de l'extension
+
+La CI inspecte les dix `baseDefinition` et les quatre `imposeProfile`. Elle soumet ensuite au validateur HL7 un patient positif, puis un mutant dont seul `identifier:PI.use` est retiré. Le mutant ne déclare aucun profil dans `meta.profile` : le test attend qu'il passe contre EU Core seul mais échoue contre ILW, par l'effet de FR Core imposé. Les OperationOutcome et journaux sont conservés dans `qa/profile-validation/` ; leur absence ou une panne du validateur fait échouer le test.
+
+Les résultats exécutés du commit courant sont dans les checks de la PR ; voir également [les exemples](examples.html), [les sources](references.html) et [la validation](validation.html).
