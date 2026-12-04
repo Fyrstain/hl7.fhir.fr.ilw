@@ -1,0 +1,32 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+title ILW - Activite de sous-traitance (proposition)
+start
+:Enregistrer le dossier et les examens chez A;
+:Prelever et identifier le materiel;
+fork
+  :Realiser les examens internes;
+  :Conserver les resultats produits par A;
+fork again
+  :Envoyer la demande de sous-traitance;
+  if (Refus avant transfert ?) then (oui)
+    :Notifier un refus motive\nsans fabriquer de resultat;
+    :A decide de la suite de la demande externe;
+  else (non)
+    :Acheminer le tube dedie vers B;
+    :Rapprocher demande et materiel;
+    :Enregistrer les identifiants B\nsans perdre les identifiants A;
+    :Realiser puis valider les examens;
+    :Retourner les resultats et le compte rendu B;
+  endif
+end fork
+if (Resultats B recus ?) then (oui)
+  :Verifier la correlation et les origines;
+  :Consolider la restitution chez A;
+else (non)
+  :Conserver les resultats internes\net tracer le refus de la demande externe;
+endif
+:Conserver sources et responsabilites;
+stop
+@enduml

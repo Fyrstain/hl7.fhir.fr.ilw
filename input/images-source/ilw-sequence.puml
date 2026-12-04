@@ -1,0 +1,29 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam maxMessageSize 240
+hide footbox
+title ILW-01 - Sequence metier et variante ILW-02
+actor Patient
+participant "Laboratoire A\nSite / plateau / SGL" as A
+participant "Transport physique" as T
+participant "Laboratoire B\nSGL / biologiste" as B
+Patient -> A : Depistage sans ordonnance\nQuestionnaire et dossier
+A -> A : 09:45 : enregistrement des examens
+A -> A : 10:00 : prelevements et etiquetage
+A -> B : Demande sous-traitee et identifiants\nHoraire / protocole non precises
+note over A,B : Proposition : accuse technique distinct de l'acceptation metier
+alt ILW-02 : refus avant transfert (variante proposee)
+  B --> A : Refus motive, sans resultat fabrique\nNi reception physique, ni identifiant B du tube
+  A -> A : Decider de la suite de la demande externe
+else ILW-01 : scenario nominal
+  A -> T : Tube sec dedie a la syphilis
+  T -> B : 18:00 : reception physique
+  B -> B : 18:30 : enregistrement et re-etiquetage\nConserver la correspondance A/B
+  B --> A : Acceptation et identifiant executant\nEtape explicite proposee
+  B -> B : Realisation puis validation biologique
+  B --> A : Detection negative, ratio 0,04, conclusion\nProducteur et validateur B
+  A -> A : Rapprochement et consolidation\nOrigine B conservee
+end
+note over A,B : Les heures de validation et de consolidation\nne sont pas donnees dans la source.
+@enduml

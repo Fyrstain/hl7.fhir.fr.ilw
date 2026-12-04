@@ -1,0 +1,27 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam wrapWidth 180
+top to bottom direction
+title ILW - Roles et flux (proposition de conception)
+actor Patient
+rectangle "Laboratoire A" {
+  rectangle "Site preleveur\nDossier et etiquetage" as Site
+  rectangle "Plateau associe\nExamens internes" as Plateau
+  rectangle "Demandeur / consolidateur\nSGL A" as A
+}
+rectangle "Laboratoire B\nSGL B / realisation / validation" as B
+actor "Destinataire autorise\nRole a confirmer" as Recipient
+Patient --> Site : se presente
+Site --> Plateau : materiel preleve
+Site ..> A : demandes / identifiants
+Plateau ..> A : resultats internes
+Plateau --> B : tube dedie\n(flux physique)
+A <..> B : demande / suivi / resultats\n(echanges informatiques)
+A ..> Recipient : restitution autorisee
+legend bottom
+Trait continu : action ou circuit physique
+Pointilles : information echangee
+Un role n'impose ni produit ni architecture technique.
+endlegend
+@enduml

@@ -2,23 +2,36 @@ name: Workflow GitHub pages
 on:
   workflow_call:
   push:
-  # Allows you to run this workflow manually from the Actions tab
+    branches: [main]
   workflow_dispatch:
 jobs:
   run-gitHubPages:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:      
+        with:
           path: igSource
-
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prepare examples and diagrams
+        run: |
+          npm install --global fsh-sushi@3.21.1
+          sudo apt-get update
+          sudo apt-get install -y graphviz plantuml
+          cd igSource
+          sushi .
+          python3 scripts/derive_examples.py
+          python3 scripts/test_design.py
+          mkdir -p input/images
+          plantuml -charset UTF-8 -failfast2 -tsvg -o ../images input/images-source/*.puml
       - uses: ansforge/IG-workflows@v0.2.0
-
-        with:      
-          bake: "false"
-          nos: "false"
-          validator_cli: "false"     
-          generate_plantuml : "false"
-          repo_ig: "./igSource"   
-          github_page: "true"
-          github_page_token: ${{ secrets.GITHUB_TOKEN  }}
+        with:
+          bake: 'false'
+          nos: 'false'
+          validator_cli: 'false'
+          generate_plantuml: 'false'
+          repo_ig: './igSource'
+          github_page: 'true'
+          github_page_token: ${{ secrets.GITHUB_TOKEN }}

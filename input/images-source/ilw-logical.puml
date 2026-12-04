@@ -1,0 +1,62 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam classAttributeIconSize 0
+hide methods
+title ILW - Modele metier propose (cardinalites non normatives)
+class Demande {
+ identifiants demandeur : 1..*
+ identifiants executant : 0..*
+ dossier origine : 0..1
+ prescription origine : 0..1
+}
+class Sujet
+class Organisation
+class Examen {
+ identifiant
+ code de demande
+ contexte pertinent
+}
+class Echantillon {
+ identifiants A/B : 1..*
+ nature
+ dates prelevement / reception
+}
+class Contenant {
+ identifiants etiquettes
+ description
+}
+class Evenement {
+ type / date / acteur / motif
+}
+class CompteRendu {
+ identifiant / version / statut
+ producteur / validateur
+}
+class Resultat {
+ code de resultat
+ valeur ou motif d'absence
+ methode / seuils
+}
+class Consolidation {
+ source / sortie / acteur / date
+}
+Demande "0..*" --> "1" Sujet
+Demande "0..*" --> "1" Organisation : demandeur
+Demande "0..*" --> "1" Organisation : executant attendu
+Demande "1" *-- "1..*" Examen
+Demande "1" o-- "0..*" Echantillon
+Examen "0..*" -- "0..*" Echantillon : materiel associe
+Echantillon "1" o-- "0..*" Contenant
+Echantillon "0..*" --> "0..*" Echantillon : parent biologique uniquement
+Demande "1" o-- "0..*" Evenement
+Demande "1" o-- "0..*" CompteRendu
+CompteRendu "1" o-- "0..*" Resultat
+Resultat "0..*" --> "0..*" Examen : repond a
+Resultat "0..*" --> "0..*" Echantillon : porte sur
+Consolidation "0..*" --> "1..*" CompteRendu : sources
+note bottom of Echantillon
+Un re-etiquetage ne cree pas de parent.
+Les cardinalites dependent aussi de l'etape.
+end note
+@enduml

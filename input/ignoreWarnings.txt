@@ -1,0 +1,3 @@
+== Suppressed Messages ==
+
+# Aucun message supprime. Ce fichier fournit uniquement l'en-tete requis par IG Publisher.

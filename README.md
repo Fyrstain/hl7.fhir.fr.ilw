@@ -1,40 +1,50 @@
-Lien vers l'intégration continue : https://interop-sante.github.io/[repo-name]/[branch-name]/ig /!\ Cette version est soumise à des changements réguliers et ne doit pas être utilisée telle quelle, elle est uniquement publiée pour consultation.
-Exemple : https://interop-sante.github.io/hl7.ig.fr.sample/main/ig 
+# ILW — circuit inter-laboratoires de biologie médicale
 
-# Description
-Ceci est exemple d'ImplementationGuide très simplifié qui servira de template pour les prochains développement d'IGs. Pour créer un nouvel IG, il suffit de forker ce document et de mettre à jour :
-* sushi-config.yaml
-* ig.ini
-* input/fsh pour indiquer vos instances, profils, extensions, exemples...
-* pagecontent pour créer la documentation en markdown.
+Conception FHIR R4 pour le GT Bio on FHIR. **Brouillon expérimental, pas un standard approuvé ni une solution de production.** Le cas de référence est une sous-traitance partielle de sérologie, adaptée du cas fictif du GT. Les documents privés ne sont pas publiés.
 
-# IG publisher
+## Lire et relire
 
-Après avoir créé les profil et mis à jour sushi-config, voici la démarche à suivre pour générer l'IG en html.
+Commencer par `input/pagecontent/use-case.md`, `actors.md`, `logical-model.md`, `fhir-design.md`, `examples.md` et `decisions.md`. La matrice `docs/requirements-traceability.md` relie sources, exigences, artefacts et tests. `docs/validation-report.md` conserve l'historique initial ; `docs/eu-fr-conformance-report.md` le complète et les checks de la PR décrivent le commit courant.
 
-## Prérequis : sushi, java, ruby et jekyll
+## Construire depuis un clone propre
 
-Sushi permet de convertir la [grammaire FSH](https://build.fhir.org/ig/HL7/fhir-shorthand/) pour générer des profils, extensions (StructureDefinition) et des exemples / instances FHIR. La prise en main est relativement facile lorsque l'on connaît bien FHIR.
-Sushi est développé en javascript sous forme de module npm. 
+Prérequis de construction : Node.js 22, SUSHI 3.21.1, Java 21, Ruby/Jekyll 4.3.4, Graphviz et PlantUML. Python 3.11+ est nécessaire aux contrôles et à la maintenance des variantes, **pas à leur chargement par Publisher**. Voir `docs/build-clean-checkout.md` pour le correctif Windows.
 
+```sh
+npm install --global fsh-sushi@3.21.1
+mkdir -p input/images
+plantuml -charset UTF-8 -tsvg -o ../images input/images-source/*.puml
+# Installer IG Publisher 3.0.9 et Jekyll comme dans la CI, puis :
+java -Xmx4g -jar publisher.jar -ig ig.ini
+python3 scripts/check_publisher_qa.py
+python3 scripts/test_design.py
+python3 scripts/check_example_reproducibility.py
 ```
-npm install -g fsh-sushi
-```
-Pour information, [GoFSH](https://github.com/FHIR/GoFSH) permet de faire la transformation inverse : transformer une StructureDefinition au format FSH.
 
-Une fois ses outils installés, il faut installer les dépendances de l'IG publisher :
-Installation de [java](https://www.java.com/fr/download/help/download_options.html), [ruby](https://www.ruby-lang.org/fr/documentation/installation/) et [jekyll](https://jekyllrb.com/docs/installation/).
+Publisher appelle SUSHI. Les deux variantes JSON sont versionnées dans `input/examples` : pas de génération préalable cachée. Après modification du nominal, exécuter `sushi .`, puis `python3 scripts/derive_examples.py`, relire et committer les JSON actualisés. Les dossiers `fsh-generated`, `output`, `qa` et les SVG générés ne sont pas les sources à modifier.
 
-```
-brew install ruby (sur mac)
-gem install bundler jekyll
-```
-Vous trouverez davantage d'informations sur le [confluence d'hl7](https://confluence.hl7.org/display/FHIR/IG+Publisher+Documentation)
+Sous PowerShell, créer le dossier avec `New-Item -ItemType Directory -Force input/images` et utiliser `py` au lieu de `python3` selon l'installation. Le jar peut se trouver ailleurs : conserver son chemin réel dans la commande Publisher.
 
-Des difficultés pour installer ruby et jekyll peuvent survenir sur mac M1, M2: lancer le [terminal avec rosetta](https://apple.stackexchange.com/questions/428768/on-apple-m1-with-rosetta-how-to-open-entire-terminal-iterm-in-x86-64-architec) et suivre [cette procédure](https://github.com/jekyll/jekyll/issues/8576#issuecomment-798080994) permet de régler les problèmes.
+## Test complémentaire de validation EU / FR
 
-## Générer l'IG.
-```
-bash _updatePublisher.sh // Mise à jour du publisher java
-bash _genonce.sh // Génère l'IG
-```
+Ce test nécessite en plus le **validateur HL7 autonome 7.0.9**, distinct du Publisher. Suivre `docs/validator-regression-test.md` pour l'installer dans `input-cache/validator_cli.jar` ou utiliser `VALIDATOR_JAR`, puis lancer `python3 scripts/test_profile_conformance.py` après le build. Le script contrôle l'empreinte du jar. La CI télécharge les deux outils explicitement.
+
+Les URL `example.org` sont autorisées pour ces données fictives avec `-allow-example-urls true`, sans désactiver les invariants. Les tests de production doivent utiliser leurs espaces d'identifiants réels.
+
+## Workflow et conformité : deux familles explicites
+
+Les trois collections historiques sur base R4 contiennent 19, 6 et 15 ressources : nominal, refus et préliminaire. Elles ne revendiquent pas les profils EU/FR.
+
+Dix profils ILW héritent de `hl7.fhir.eu.laboratory#2.1.0` et `hl7.fhir.eu.base#2.0.1`. Les profils Patient, Organization, Practitioner et PractitionerRole imposent aussi FR Core 2.2.0 via `structuredefinition-imposeProfile`. Le document `ilw-eu-document` est un exemple dédié de dix ressources, limité à un ratio sérologique et distinct de la collection de workflow. La Composition est en première entrée et référence le DiagnosticReport par l'extension européenne prévue ; toutes les ressources du document sont accessibles par ses références.
+
+Les choix Task, deux ServiceRequest, consolidation et transport restent des propositions. La validation technique des profils ne vaut ni validation clinique des codes ni certification EHDS.
+
+## Contrôles et CI
+
+`ILW design QA` construit d'abord un clone propre sans générateur de variantes. Il vérifie ensuite les erreurs Publisher, les 18 tests de cohérence, la reproductibilité des JSON et l'articulation EU/FR. Le test négatif enlève `PI.use` d'un Patient : attendu valide pour EU seul, invalide pour ILW via FR Core imposé. Les journaux et OperationOutcome sont conservés, et une erreur d'outillage ne compte pas comme un rejet attendu.
+
+Les rapports et le site sont dans l'artefact `ilw-design-qa`. La publication Pages reste réservée à `main`. Les warnings restent visibles ; toute suppression doit être ciblée et justifiée. Voir `docs/qa-eu-fr-warnings.md` pour leur revue. Le succès de la CI ne prouve pas l'interopérabilité entre deux SIL.
+
+## Contribuer
+
+Travailler sur une branche, relier les changements aux exigences et ouvrir une PR. Ne pas publier de mail, pièce jointe privée, identifiant national réel ou secret. Marquer source, proposition et décision datée du GT. Ne pas fusionner une proposition en prétendant un consensus absent.
