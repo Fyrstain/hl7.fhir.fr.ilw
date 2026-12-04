@@ -1,11 +1,9 @@
 #!/usr/bin/env python3
-"""Check EU inheritance and prove FR Core imposeProfile enforcement with a mutation.
+"""Check EU inheritance and FR Core imposeProfile with positive and negative cases.
 
-Requires the standalone HL7 validator_cli.jar 7.0.9, not the Publisher CLI.
-Set VALIDATOR_JAR or put it in input-cache/validator_cli.jar (see CI).
-The negative Patient has a PI identifier without use: EU Core permits it, but
-FR Core 2.2.0 requires identifier:PI.use. It never claims FR Core in meta.profile.
-All reports/logs stay in qa/, not in the published IG inputs.
+Requires standalone HL7 validator_cli.jar 7.0.9. Synthetic example.org URLs are
+explicitly allowed, as in Publisher example validation; no invariant is disabled.
+The mutant omits PI.use and does not declare any profile in meta.profile.
 """
 from copy import deepcopy
 from pathlib import Path
@@ -47,6 +45,42 @@ def write(path, value):
     path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
 
 
+def references(value):
+    if isinstance(value, dict):
+        if isinstance(value.get('reference'), str):
+            yield value['reference']
+        for child in value.values():
+            yield from references(child)
+    elif isinstance(value, list):
+        for child in value:
+            yield from references(child)
+
+
+def check_document(document):
+    assert document['type'] == 'document'
+    assert document['entry'][0]['resource']['resourceType'] == 'Composition'
+    assert len(document['entry']) == 10
+    indexed = {}
+    for entry in document['entry']:
+        resource = entry['resource']
+        assert any(p.startswith(ILW) for p in resource['meta']['profile'])
+        key = resource['resourceType'] + '/' + resource['id']
+        indexed[key] = resource
+        indexed[entry['fullUrl']] = resource
+    visited = set()
+    pending = [document['entry'][0]['resource']]
+    while pending:
+        resource = pending.pop()
+        key = resource['resourceType'] + '/' + resource['id']
+        if key in visited:
+            continue
+        visited.add(key)
+        for reference in references(resource):
+            assert reference in indexed, 'Unresolved document reference: ' + reference
+            pending.append(indexed[reference])
+    assert len(visited) == 10, 'Every document entry must be reachable from Composition'
+
+
 def validate(label, instance, profile):
     source = QA / (label + '.json')
     output = QA / (label + '-outcome.json')
@@ -54,7 +88,7 @@ def validate(label, instance, profile):
     output.unlink(missing_ok=True)
     cmd = ['java', '-Xmx4g', '-jar', str(VALIDATOR), str(source), '-version', '4.0.1',
            '-ig', str(ROOT / 'output/package.tgz'), '-profile', profile,
-           '-output', str(output)]
+           '-allow-example-urls', 'true', '-output', str(output)]
     with (QA / (label + '.log')).open('w', encoding='utf-8') as log:
         result = subprocess.run(cmd, cwd=ROOT, stdout=log, stderr=subprocess.STDOUT,
                                 timeout=300, check=False)
@@ -79,13 +113,8 @@ def main():
             assert imposed == [FR + fr + '|2.2.0'], (id_, imposed)
         else:
             assert not imposed, 'Do not invent a FR Core laboratory parent: ' + id_
-    document = read(GENERATED / 'Bundle-ilw-eu-document.json')
-    assert document['type'] == 'document'
-    assert document['entry'][0]['resource']['resourceType'] == 'Composition'
-    assert len(document['entry']) == 10
-    for entry in document['entry']:
-        assert any(p.startswith(ILW) for p in entry['resource']['meta']['profile'])
-    print('PASS: 10 EU parents, 4 FR Core imposed profiles and document structure', flush=True)
+    check_document(read(GENERATED / 'Bundle-ilw-eu-document.json'))
+    print('PASS: 10 EU parents, 4 imposed FR profiles and document forward reachability', flush=True)
     if not VALIDATOR.is_file():
         raise SystemExit('Install HL7 validator_cli.jar 7.0.9 in input-cache or set VALIDATOR_JAR; see CI.')
     with VALIDATOR.open('rb') as stream:
@@ -93,7 +122,7 @@ def main():
     if digest != VALIDATOR_SHA256:
         raise SystemExit('Unexpected validator checksum: ' + digest)
     patient = read(GENERATED / 'Patient-ilw-eu-patient.json')
-    patient.pop('meta', None)  # Only the explicit -profile governs these tests.
+    patient.pop('meta', None)
     mutated = deepcopy(patient)
     assert mutated['identifier'][0]['type']['coding'][0]['code'] == 'PI'
     del mutated['identifier'][0]['use']
@@ -109,8 +138,10 @@ def main():
     assert cases[0]['error_count'] == 0 and cases[0]['exit_code'] == 0, 'Valid ILW Patient rejected'
     assert cases[1]['error_count'] == 0 and cases[1]['exit_code'] == 0, 'EU control rejected'
     assert cases[2]['error_count'] > 0, 'FR Core imposeProfile was not enforced'
-    details = json.dumps(cases[2]['errors']).lower()
-    assert 'identifier' in details and 'use' in details, 'Unrelated failure is not proof of enforcement'
+    expected = [error for error in cases[2]['errors']
+                if 'identifier:PI.use' in error.get('details', {}).get('text', '')
+                and FR + 'fr-core-patient' in error.get('details', {}).get('text', '')]
+    assert expected, 'Expected the FR Core PI.use minimum-cardinality error, not another failure'
     print('PASS: removing PI.use passes EU alone and fails ILW through imposed FR Core')
     return 0
 

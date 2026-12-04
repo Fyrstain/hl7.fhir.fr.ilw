@@ -99,6 +99,7 @@ Description: "Structure documentaire du compte rendu, h√©ritant du profil europ√
 * subject only Reference(FrIlwPatient)
 * author only Reference(FrIlwPractitionerRole or FrIlwPractitioner or FrIlwOrganization)
 * custodian only Reference(FrIlwOrganization)
+* extension[diagnosticReport].valueReference only Reference(FrIlwDiagnosticReport)
 
 Profile: FrIlwDocument
 Parent: http://hl7.eu/fhir/laboratory/StructureDefinition/Bundle-eu-lab

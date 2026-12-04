@@ -157,6 +157,7 @@ Description: "Composition en première position du document ; identifiant et typ
 * author = Reference(ilw-eu-role)
 * title = "Compte rendu de biologie — démonstration ILW EU/FR"
 * custodian = Reference(ilw-eu-lab-b)
+* extension[diagnosticReport].valueReference = Reference(ilw-eu-report)
 * section[0].title = "Sérologie — extrait de démonstration"
 * section[0].code = $loinc#18727-8
 * section[0].text.status = #generated
