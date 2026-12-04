@@ -60,6 +60,8 @@ jobs:
         run: python3 scripts/test_design.py
       - name: Check committed example reproducibility
         run: python3 scripts/check_example_reproducibility.py
+      - name: Prove EU inheritance and FR Core validation
+        run: python3 scripts/test_profile_conformance.py
       - name: Record dependency definitions
         if: always()
         run: python3 scripts/capture_dependencies.py
